@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <RootNamespace>ModdingStats</RootNamespace>
+        <AssemblyName>Wara-ModdingStatsHelper</AssemblyName>
+        <LangVersion>10</LangVersion>
+        <Nullable>enable</Nullable>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <!-- SPT 4.1 install to build against and to copy the mod into, override with -p:SptDir=X:\SPT\ -->
+        <SptDir Condition="'$(SptDir)' == ''">$(MSBuildProjectDirectory)\..\..\..\..\..\SPT-4.1\</SptDir>
+    </PropertyGroup>
+
+    <!-- Local Assembly References -->
+    <ItemGroup>
+        <Reference Include="0Harmony">
+            <HintPath>$(SptDir)BepInEx\core\0Harmony.dll</HintPath>
+        </Reference>
+        <Reference Include="Assembly-CSharp">
+            <HintPath>$(SptDir)EscapeFromTarkov_Data\Managed\Assembly-CSharp.dll</HintPath>
+        </Reference>
+        <Reference Include="BepInEx">
+            <HintPath>$(SptDir)BepInEx\core\BepInEx.dll</HintPath>
+        </Reference>
+        <Reference Include="Comfort">
+            <HintPath>$(SptDir)EscapeFromTarkov_Data\Managed\Comfort.dll</HintPath>
+        </Reference>
+        <Reference Include="Sirenix.Serialization">
+            <HintPath>$(SptDir)EscapeFromTarkov_Data\Managed\Sirenix.Serialization.dll</HintPath>
+        </Reference>
+        <Reference Include="spt-common">
+            <HintPath>$(SptDir)BepInEx\plugins\spt\spt-common.dll</HintPath>
+        </Reference>
+        <Reference Include="spt-core">
+            <HintPath>$(SptDir)BepInEx\plugins\spt\spt-core.dll</HintPath>
+        </Reference>
+        <Reference Include="spt-reflection">
+            <HintPath>$(SptDir)BepInEx\plugins\spt\spt-reflection.dll</HintPath>
+        </Reference>
+        <Reference Include="Unity.TextMeshPro">
+            <HintPath>$(SptDir)EscapeFromTarkov_Data\Managed\Unity.TextMeshPro.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine">
+            <HintPath>$(SptDir)EscapeFromTarkov_Data\Managed\UnityEngine.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.CoreModule">
+            <HintPath>$(SptDir)EscapeFromTarkov_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.InputLegacyModule">
+            <HintPath>$(SptDir)EscapeFromTarkov_Data\Managed\UnityEngine.InputLegacyModule.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.InputModule">
+            <HintPath>$(SptDir)EscapeFromTarkov_Data\Managed\UnityEngine.InputModule.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.UI">
+            <HintPath>$(SptDir)EscapeFromTarkov_Data\Managed\UnityEngine.UI.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.UIModule">
+            <HintPath>$(SptDir)EscapeFromTarkov_Data\Managed\UnityEngine.UIModule.dll</HintPath>
+        </Reference>
+    </ItemGroup>
+
+    <!-- Copy into the game, then pack the release -->
+    <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+        <Exec Command="xcopy /y &quot;$(TargetPath)&quot; &quot;$(SptDir)BepInEx\plugins&quot;&#xD;&#xA;if not exist &quot;$(ProjectDir)..\Release\BepInEx\plugins&quot; mkdir &quot;$(ProjectDir)..\Release\BepInEx\plugins&quot;&#xD;&#xA;xcopy /y &quot;$(TargetPath)&quot; &quot;$(ProjectDir)..\Release\BepInEx\plugins&quot;&#xD;&#xA;powershell -Command &quot;Compress-Archive -Path '$(ProjectDir)..\Release\BepInEx' -DestinationPath '$(ProjectDir)..\Release\Wara-ModdingStatsHelper-2.0.0-SPT-4.1.zip' -Force&quot;" />
+    </Target>
+
+</Project>

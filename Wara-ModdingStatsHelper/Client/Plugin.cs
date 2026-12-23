@@ -1,36 +1,25 @@
-﻿using BepInEx;
-using UnityEngine;
+using BepInEx;
+using BepInEx.Unity.IL2CPP;
 
-namespace ShowMeTheStats
+namespace ModdingStats
 {
-    [BepInPlugin("com.moddingstatshelper.spt", "Modding Stats Helper", "1.2.0")]
-    public class ShowMeTheStatsPlugin : BaseUnityPlugin
+    [BepInPlugin(StatsTooltip.HelperGuid, "Modding Stats Helper", "2.0.0")]
+    [BepInDependency("com.sptushonka.core")]
+    public class ModdingStatsHelperPlugin : BasePlugin
     {
-        void Awake()
-        {
-            new ItemShowTooltipPatch().Enable();
-            new ShowTooltipPatch().Enable();
-            new WeaponUpdatePatch().Enable();
-            new DropDownSlotContextPatch().Enable();
-            new SlotViewPatch().Enable();
-            new ScreenTypePatch().Enable();
+        bool saidIt;
 
-            new DropDownSlotContextClosePatch().Enable();
+        public override void Load()
+        {
+            StatsTooltip.Init(Config, "Stats Tooltip", Log.LogError, TraderModdingDoesIt);
         }
 
-
-
-        void Update()
+        // Trader Modding has the same tooltip built in since 3.0
+        bool TraderModdingDoesIt()
         {
-            if (Globals.isWeaponModding)
-            {
-                bool isKeyDown = Input.GetKey(KeyCode.LeftControl);
-                if ((isKeyDown && !Globals.isKeyPressed) || (!isKeyDown && Globals.isKeyPressed))
-                {
-                    Globals.isKeyPressed = !Globals.isKeyPressed;
-                    Globals.simpleTooltip.Show(Globals.lastTooltipText, null, 0.1f, null);
-                }
-            }
+            if (!StatsTooltip.IsInstalled(StatsTooltip.TraderModdingGuid, 3)) return false;
+            if (!saidIt) Log.LogInfo("Trader Modding already shows the stats, nothing to do here. You can remove Modding Stats Helper");
+            return saidIt = true;
         }
     }
 }
